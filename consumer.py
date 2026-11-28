@@ -1,35 +1,41 @@
 import requests
 
-url = "http://127.0.0.1:5133"
+url = "http://127.0.0.1:8800"
 
 
-# Endpoint 1: Get all books
-def get_books():
-    response = requests.get(f"{url}/api/books")
+# Endpoint 1: Get all rides
+def get_rides():
+    response = requests.get(f"{url}/rides")
     return response
 
 
-# Endpoint 2: Get a specific book
-def get_book(book_id):
-    response = requests.get(f"{url}/api/books/{book_id}")
+# Endpoint 2: Get a specific ride
+def get_ride(ride_id):
+    response = requests.get(f"{url}/rides/{ride_id}")
     return response
 
 
-# Endpoint 3: Add a book
-def add_book(data):
-    response = requests.post(f"{url}/api/books", json=data)
+# Endpoint 3: Book a new ride
+def book_ride(data):
+    response = requests.post(f"{url}/rides", json=data)
     return response
 
 
-# Endpoint 4: Borrow a book
-def borrow_book(data):
-    response = requests.post(f"{url}/api/borrow", json=data)
+# Endpoint 4: Update ride status
+def update_status(ride_id, data):
+    response = requests.put(f"{url}/rides/{ride_id}/status", json=data)
     return response
 
 
-# Endpoint 5: Return a book
-def return_book(transaction_id):
-    response = requests.put(f"{url}/api/return/{transaction_id}")
+# Endpoint 5: Delete a ride
+def delete_ride(ride_id):
+    response = requests.delete(f"{url}/rides/{ride_id}")
+    return response
+
+
+# Endpoint 6: Get booking stats
+def get_stats():
+    response = requests.get(f"{url}/rides/stats")
     return response
 
 
@@ -37,7 +43,10 @@ def return_book(transaction_id):
 def check_response(response, expected):
     print("Expected Status:", expected)
     print("Actual Status:", response.status_code)
-    print("Response:", response.json())
+    try:
+        print("Response:", response.json())
+    except Exception:
+        print("Response Text:", response.text)
 
     if response.status_code == expected:
         print("Test Passed!")
@@ -49,92 +58,79 @@ def check_response(response, expected):
 
 def main():
     passed = 0
-    total = 11
+    total = 10
     skipped = 0
 
     # SUCCESS TESTS
 
     print("------------------------")
-    print("1. GET ALL BOOKS")
-    response = get_books()
+    print("1. GET ALL RIDES")
+    response = get_rides()
     passed += check_response(response, 200)
 
     print("------------------------")
-    print("2. GET SPECIFIC BOOK")
-    response = get_book(1)
+    print("2. GET SPECIFIC RIDE")
+    response = get_ride(1)
     passed += check_response(response, 200)
 
     print("------------------------")
-    print("3. ADD BOOK")
+    print("3. BOOK A RIDE")
 
-    book = {
-        "title": "Noli Me Tangere",
-        "author": "Jose Rizal",
-        "copies": 5
+    new_booking = {
+        "name": "Cassey",
+        "pickup": "Mabiga",
+        "dropoff": "Xevera"
     }
 
-    response = add_book(book)
+    response = book_ride(new_booking)
     passed += check_response(response, 201)
 
-    print("------------------------")
-    print("4. BORROW BOOK")
-
-    borrow = {
-        "student_id": "2026-001",
-        "book_id": 1
-    }
-
-    response = borrow_book(borrow)
-    passed += check_response(response, 201)
-
-    print("------------------------")
-    print("5. RETURN BOOK")
-
+    # Save the created ride ID for subsequent tests if successful
+    created_id = None
     if response.status_code == 201:
-        transaction_id = response.json()["data"]["transaction_id"]
-        response = return_book(transaction_id)
+        created_id = response.json().get("id")
+
+    print("------------------------")
+    print("4. UPDATE RIDE STATUS")
+    target_id = created_id if created_id else 2
+    status_payload = {"status": "Completed"}
+    response = update_status(target_id, status_payload)
+    passed += check_response(response, 200)
+
+    print("------------------------")
+    print("5. GET BOOKING STATS")
+    response = get_stats()
+    passed += check_response(response, 200)
+
+    print("------------------------")
+    print("6. DELETE RIDE")
+    if created_id:
+        response = delete_ride(created_id)
         passed += check_response(response, 200)
-
-        print("------------------------")
-        print("6. ERROR 409 - BOOK ALREADY RETURNED")
-        response = return_book(transaction_id)
-        passed += check_response(response, 409)
-
     else:
-        print("Borrowing failed. Return tests skipped.")
-        skipped += 2
+        print("Creation failed. Delete test skipped.")
+        skipped += 1
 
     # ERROR TESTS
 
     print("------------------------")
-    print("7. ERROR 404 - BOOK NOT FOUND")
-    response = get_book(999)
+    print("7. ERROR 404 - RIDE NOT FOUND")
+    response = get_ride(999)
     passed += check_response(response, 404)
 
     print("------------------------")
-    print("8. ERROR 400 - INVALID BOOK INFORMATION")
-    response = add_book({})
+    print("8. ERROR 400 - MISSING REQUIRED FIELDS (BOOKING)")
+    response = book_ride({})
     passed += check_response(response, 400)
 
     print("------------------------")
-    print("9. ERROR 400 - INVALID BORROW INFORMATION")
-    response = borrow_book({})
+    print("9. ERROR 400 - INVALID STATUS UPDATE")
+    response = update_status(1, {"status": "Flying"})
     passed += check_response(response, 400)
 
     print("------------------------")
-    print("10. ERROR 404 - BORROW NONEXISTENT BOOK")
-
-    invalid_borrow = {
-        "student_id": "2026-001",
-        "book_id": 999
-    }
-
-    response = borrow_book(invalid_borrow)
-    passed += check_response(response, 404)
-
-    print("------------------------")
-    print("11. ERROR 404 - TRANSACTION NOT FOUND")
-    response = return_book(999)
+    print("10. ERROR 404 - DELETE NONEXISTENT RIDE")
+    response = delete_ride(999)
     passed += check_response(response, 404)
 
     # SUMMARY REPORT
@@ -149,4 +145,5 @@ def main():
     print("------------------------")
 
 
-main()
+if _name_ == "_main_":
+    main()

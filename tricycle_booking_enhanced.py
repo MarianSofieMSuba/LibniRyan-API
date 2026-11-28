@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request
  
-tricycle_booking = Flask(_name_)
+tricycle_booking = Flask(__name__)
  
 rides = [
     {"id": 1,"name": "Renejay", "pickup": "Mabiga", "dropoff": "Madapdap", "status": "Completed"},
