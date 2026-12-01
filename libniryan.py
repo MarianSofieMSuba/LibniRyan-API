@@ -106,6 +106,7 @@ def borrow_book():
             "message": "Invalid JSON request."
         }), 400
 
+    #These are the required information to identify
     student_id = data.get("student_id")
     book_id = data.get("book_id")
 
