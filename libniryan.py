@@ -150,10 +150,10 @@ def borrow_book():
         "status": "borrowed"
     }
 
-    # Update available copies
+    # Update available copies has been borrowed
     book["available"] -= 1
 
-    # Save transaction
+    # Save new borrowing transaction
     transactions[transaction_id] = new_transaction
 
     return jsonify({
