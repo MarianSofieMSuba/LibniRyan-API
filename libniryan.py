@@ -140,7 +140,7 @@ def borrow_book():
     borrow_date = date.today()
     due_date = borrow_date + timedelta(days=14)
 
-    # Create transaction
+    # Create transaction record
     new_transaction = {
         "transaction_id": transaction_id,
         "student_id": student_id,
