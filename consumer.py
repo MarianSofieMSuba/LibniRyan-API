@@ -35,7 +35,7 @@ def delete_ride(ride_id):
 
 # Endpoint 6: Get booking stats
 def get_stats():
-    response = requests.get(f"{url}/rides/stats")
+    response = requests.get(f"{url}/rides")
     return response
 
 
@@ -145,5 +145,5 @@ def main():
     print("------------------------")
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()

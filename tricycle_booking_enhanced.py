@@ -82,5 +82,5 @@ def delete_ride(ride_id):
     return jsonify({"message": f"Ride {ride_id} deleted"}), 200
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     tricycle_booking.run(debug=True, port=8800)
